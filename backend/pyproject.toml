@@ -69,6 +69,7 @@ select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC", "RUF"]
 "tests/*" = ["E501", "ASYNC240"]
 # Prompts are prose; wrapping them mid-sentence would only make them harder to edit.
 "src/anvesha/agents/prompts.py" = ["E501"]
+"src/anvesha/templates.py" = ["E501"]
 
 [tool.ruff.lint.isort]
 # The local alembic/ directory would otherwise make ruff treat Alembic as first-party.

@@ -144,6 +144,7 @@ class Researcher:
                     max_steps=profile.researcher_max_steps,
                     max_findings=profile.max_findings_per_researcher,
                     untrusted_rule=prompts.UNTRUSTED_RULE,
+                    template_guidance=prompts.guidance(ctx.template.research),
                     today=datetime.now(UTC).date().isoformat(),
                 )
             ),

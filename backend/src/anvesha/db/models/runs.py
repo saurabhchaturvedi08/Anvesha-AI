@@ -64,6 +64,8 @@ class Run(UUIDPrimaryKey, Timestamps, Base):
     # The research question at the time the run started (the project's may change later).
     question: Mapped[str] = mapped_column(Text)
     depth: Mapped[str] = mapped_column(String(16))
+    # The project's research template when the run started.
+    template: Mapped[str] = mapped_column(String(32), default="general", server_default="general")
     # Skip plan approval and run straight through.
     autopilot: Mapped[bool] = mapped_column(Boolean, default=False)
     status: Mapped[str] = mapped_column(String(24), default="queued")

@@ -13,6 +13,7 @@ from anvesha.api.routers import (
     access_tokens,
     chat,
     connections,
+    exports,
     health,
     meta,
     model_preferences,
@@ -189,6 +190,8 @@ def create_app(settings: Settings | None = None, *, public: bool = False) -> Fas
             model_preferences.router,
             usage.router,
             search.router,
+            # Before sources: its /sources/{source_id} would match /sources/export.
+            exports.router,
             sources.router,
             tools.router,
             runs.router,

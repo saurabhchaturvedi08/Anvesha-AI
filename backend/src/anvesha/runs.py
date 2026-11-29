@@ -100,6 +100,7 @@ async def create_run(
     autopilot: bool,
     max_cost_usd: Decimal | None,
     max_tokens: int | None,
+    template: str | None = None,
 ) -> Run:
     project = await require_project(session, principal.workspace_id, project_id)
     await check_models(session, settings, vault, principal.workspace_id)
@@ -109,6 +110,7 @@ async def create_run(
         created_by_id=principal.user_id,
         question=question or project.objective,
         depth=depth or project.depth,
+        template=template or project.template,
         autopilot=autopilot,
         status="queued",
         max_cost_usd=resolve_cost_limit(settings, max_cost_usd),

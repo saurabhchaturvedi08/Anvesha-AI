@@ -125,7 +125,12 @@ async def write_report(
         await ctx.check_cancelled(force=True)
         await ctx.emit("stage", {"stage": "writing", "findings": len(findings)}, agent="writer")
         messages = [
-            Message.system(prompts.WRITER.format(today=datetime.now(UTC).date().isoformat())),
+            Message.system(
+                prompts.WRITER.format(
+                    report_format=ctx.template.report,
+                    today=datetime.now(UTC).date().isoformat(),
+                )
+            ),
             Message.user(
                 f"Research question:\n{ctx.question}\n\nVerified findings (cite as [F#]):\n"
                 + untrusted(

@@ -6,6 +6,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from anvesha.api.schemas.projects import Depth
+from anvesha.templates import TemplateId
 
 RunStatus = Literal["queued", "running", "awaiting_approval", "completed", "failed", "cancelled"]
 
@@ -20,6 +21,9 @@ class RunCreate(BaseModel):
         description="What to research. Defaults to the project's objective.",
     )
     depth: Depth | None = Field(default=None, description="Defaults to the project's depth.")
+    template: TemplateId | None = Field(
+        default=None, description="Defaults to the project's template."
+    )
     autopilot: bool = Field(
         default=False, description="Skip plan approval and run straight through."
     )
@@ -80,6 +84,7 @@ class RunRead(BaseModel):
     status: RunStatus
     question: str
     depth: Depth
+    template: TemplateId
     autopilot: bool
     max_cost_usd: Decimal | None
     max_tokens: int | None

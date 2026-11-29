@@ -45,12 +45,17 @@ from anvesha.errors import AppError, InvalidInputError, NotFoundError
 from anvesha.events import clip
 from anvesha.llm.gateway import LLMGateway
 from anvesha.sources.service import SourceService, require_project
+from anvesha.templates import TEMPLATES, TemplateId
 from anvesha.tenancy import Principal
 from anvesha.tools import Tool, ToolContext, ToolRegistry, ToolResult
 from anvesha.tools.base import invalid_arguments, tool_parameters_schema, untrusted
 from anvesha.worker.queue import JobQueue
 
 Depth = Literal["quick", "standard", "deep"]
+TEMPLATE_HELP = "The kind of research, which shapes the plan and the report: " + "; ".join(
+    f"{t.id} ({t.description[0].lower()}{t.description[1:].rstrip('.')})"
+    for t in TEMPLATES.values()
+)
 MAX_EVENTS = 50
 
 
@@ -146,6 +151,7 @@ async def _list_projects(ctx: McpContext, args: ListProjectsArgs) -> ToolResult:
                 "title": project.title,
                 "objective": project.objective,
                 "depth": project.depth,
+                "template": project.template,
                 "latest_run": {"run_id": str(run.id), "status": run.status} if run else None,
             }
         )
@@ -162,6 +168,7 @@ class CreateProjectArgs(_Args):
         min_length=1, max_length=10_000, description="The research question, in full."
     )
     depth: Depth = "standard"
+    template: TemplateId = Field(default="general", description=TEMPLATE_HELP)
 
 
 async def _create_project(ctx: McpContext, args: CreateProjectArgs) -> ToolResult:
@@ -172,13 +179,19 @@ async def _create_project(ctx: McpContext, args: CreateProjectArgs) -> ToolResul
             title=args.title,
             objective=args.objective,
             depth=args.depth,
+            template=args.template,
         )
         session.add(project)
         await session.commit()
     return ToolResult(
         f"Created project {project.id}: {project.title}. Use this project_id with the search, "
         "fetch and verify tools, or call start_research to have Anvesha's agents research it.",
-        {"project_id": str(project.id), "title": project.title, "depth": project.depth},
+        {
+            "project_id": str(project.id),
+            "title": project.title,
+            "depth": project.depth,
+            "template": project.template,
+        },
     )
 
 
@@ -197,6 +210,10 @@ class StartResearchArgs(_Args):
         default=None,
         description="quick (a few minutes), standard, or deep (most thorough, slowest). "
         "Defaults to the project's depth (standard for a new project).",
+    )
+    template: TemplateId | None = Field(
+        default=None,
+        description=TEMPLATE_HELP + ". Defaults to the project's (general for a new project).",
     )
     autopilot: bool = Field(
         default=True,
@@ -227,6 +244,7 @@ async def _start_research(ctx: McpContext, args: StartResearchArgs) -> ToolResul
                 title=args.title or clip(args.question, 120),
                 objective=args.question,
                 depth=args.depth or "standard",
+                template=args.template or "general",
             )
             session.add(project)
             await session.flush()
@@ -244,6 +262,7 @@ async def _start_research(ctx: McpContext, args: StartResearchArgs) -> ToolResul
             autopilot=args.autopilot,
             max_cost_usd=args.max_cost_usd,
             max_tokens=None,
+            template=args.template,
         )
     limit = f" with a ${run.max_cost_usd} spending limit" if run.max_cost_usd else ""
     if run.autopilot:
@@ -264,6 +283,7 @@ async def _start_research(ctx: McpContext, args: StartResearchArgs) -> ToolResul
             "project_id": str(project_id),
             "status": run.status,
             "depth": run.depth,
+            "template": run.template,
             "autopilot": run.autopilot,
             "max_cost_usd": str(run.max_cost_usd) if run.max_cost_usd else None,
         },

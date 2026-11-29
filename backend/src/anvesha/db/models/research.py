@@ -24,3 +24,6 @@ class Project(UUIDPrimaryKey, Timestamps, Base):
     title: Mapped[str] = mapped_column(String(255))
     objective: Mapped[str] = mapped_column(Text)
     depth: Mapped[str] = mapped_column(String(16), default="standard")
+    # A research template id (anvesha.templates). Not constrained in the database, so
+    # adding a template needs no migration; the API only accepts known ids.
+    template: Mapped[str] = mapped_column(String(32), default="general", server_default="general")

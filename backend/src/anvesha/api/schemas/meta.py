@@ -4,6 +4,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from anvesha.api.schemas.projects import Depth
+from anvesha.templates import TemplateId
 
 
 class DepthInfo(BaseModel):
@@ -41,3 +42,10 @@ class ClarifyingQuestionRead(BaseModel):
 class ClarifyResponse(BaseModel):
     ready: bool
     questions: list[ClarifyingQuestionRead]
+
+
+class TemplateInfo(BaseModel):
+    id: TemplateId
+    name: str
+    description: str
+    example: str = Field(description="A sample question, for placeholders.")

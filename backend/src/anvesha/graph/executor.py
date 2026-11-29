@@ -28,6 +28,7 @@ from anvesha.events import add_event, clip
 from anvesha.graph.research import build_research_graph
 from anvesha.llm.budget import Budget
 from anvesha.services import Services
+from anvesha.templates import get_template
 from anvesha.tools import ToolContext
 
 logger = logging.getLogger(__name__)
@@ -205,6 +206,7 @@ class RunExecutor:
             depth=run.depth,
             autopilot=run.autopilot,
             profile=PROFILES[run.depth],
+            template=get_template(run.template),
             budget=budget,
             db=services.db,
             settings=services.settings,

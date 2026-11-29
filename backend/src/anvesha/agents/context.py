@@ -17,6 +17,7 @@ from anvesha.llm.budget import Budget
 from anvesha.llm.gateway import LLMGateway
 from anvesha.llm.types import AgentRole, Completion, Message, ToolSpec
 from anvesha.sources.service import SourceService
+from anvesha.templates import ResearchTemplate, get_template
 from anvesha.tools import ToolContext, ToolRegistry
 
 
@@ -64,6 +65,7 @@ class RunContext:
     sources: SourceService
     tools: ToolRegistry
     tool_context: ToolContext
+    template: ResearchTemplate = field(default_factory=lambda: get_template(None))
     _cancel_checked_at: float = field(default=0.0, repr=False)
 
     async def emit(

@@ -68,6 +68,7 @@ async def start_run(
         project_id=project_id,
         question=payload.question,
         depth=payload.depth,
+        template=payload.template,
         autopilot=payload.autopilot,
         max_cost_usd=payload.max_cost_usd,
         max_tokens=payload.max_tokens,

@@ -13,8 +13,10 @@ from anvesha.api.schemas.meta import (
     ClarifyResponse,
     DepthInfo,
     ServerConfig,
+    TemplateInfo,
 )
 from anvesha.llm.budget import Budget
+from anvesha.templates import TEMPLATES
 
 router = APIRouter(prefix="/api/v1", tags=["meta"])
 
@@ -33,6 +35,15 @@ async def server_config(settings: SettingsDep) -> ServerConfig:
         upload_max_bytes=settings.upload_max_bytes,
         depths={name: DepthInfo(**asdict(profile)) for name, profile in PROFILES.items()},
     )
+
+
+@router.get("/templates", response_model=list[TemplateInfo])
+async def list_templates() -> list[TemplateInfo]:
+    """Research templates a project can use. Each shapes the plan and the report."""
+    return [
+        TemplateInfo(id=t.id, name=t.name, description=t.description, example=t.example)
+        for t in TEMPLATES.values()
+    ]
 
 
 @router.post("/clarify", response_model=ClarifyResponse, dependencies=[rate_limit("clarify")])

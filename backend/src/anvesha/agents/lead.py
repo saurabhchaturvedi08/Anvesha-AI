@@ -94,6 +94,7 @@ async def make_plan(ctx: RunContext) -> Plan:
         Message.system(
             prompts.LEAD_PLAN.format(
                 max_sub_questions=ctx.profile.max_sub_questions,
+                template_guidance=prompts.guidance(ctx.template.plan),
                 untrusted_rule=prompts.UNTRUSTED_RULE,
                 today=_today(),
             )

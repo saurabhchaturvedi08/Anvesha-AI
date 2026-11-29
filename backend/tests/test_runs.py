@@ -78,6 +78,7 @@ class ScriptedModel:
         self.errors: dict[str, Exception] = {}  # agent -> error to raise
         self.on_call: Callable[[str], Any] | None = None
         self.calls: list[str] = []
+        self.system_prompts: dict[str, str] = {}  # agent -> its latest system prompt
         self.usage = TokenUsage(input_tokens=1000, output_tokens=500)
 
     async def complete(
@@ -103,6 +104,9 @@ class ScriptedModel:
             else "writer"
         )
         self.calls.append(agent)
+        self.system_prompts[agent] = next(
+            (m.content for m in messages if m.role == "system"), ""
+        )
         if self.on_call is not None:
             await self.on_call(agent)
         if agent in self.errors:
@@ -394,6 +398,50 @@ async def test_autopilot_follow_up_round_and_quote_correction(
     assert "plan_ready" not in types and types.count("finding_rejected") == 3
     report = (await client.get(f"/api/v1/runs/{run['id']}/report")).json()
     assert report["markdown"].startswith("# Report\n\nSolar [1], wind [2], storage [3].")
+
+
+async def test_template_shapes_the_plan_research_and_report(
+    client: AsyncClient, model: ScriptedModel, executor: RunExecutor
+) -> None:
+    from anvesha.templates import TEMPLATES
+
+    response = await client.get("/api/v1/templates")
+    assert response.status_code == 200
+    assert [t["id"] for t in response.json()] == list(TEMPLATES)
+
+    project = (
+        await client.post(
+            "/api/v1/projects",
+            json={
+                "title": "Brains",
+                "objective": "Do we only use 10% of our brains?",
+                "depth": "quick",
+                "template": "fact_check",
+            },
+        )
+    ).json()
+    assert project["template"] == "fact_check"
+    bad = await client.post(
+        "/api/v1/projects", json={"title": "x", "objective": "y", "template": "poem"}
+    )
+    assert bad.status_code == 422
+
+    run = await _start(client, project["id"], autopilot=True)
+    assert run["template"] == "fact_check"
+    await executor.execute(uuid.UUID(run["id"]))
+    assert (await _run(client, run["id"]))["status"] == "completed"
+    fact_check = TEMPLATES["fact_check"]
+    assert fact_check.plan in model.system_prompts["lead_plan"]
+    assert fact_check.research in model.system_prompts["researcher"]
+    assert "## Verdict" in model.system_prompts["writer"]
+    assert "## Findings" not in model.system_prompts["writer"]
+
+    # A run can override the project's template; general research adds no guidance.
+    other = await _start(client, project["id"], autopilot=True, template="general")
+    assert other["template"] == "general"
+    await executor.execute(uuid.UUID(other["id"]))
+    assert fact_check.plan not in model.system_prompts["lead_plan"]
+    assert "## Findings" in model.system_prompts["writer"]
 
 
 async def test_budget_runs_out_and_a_partial_report_is_still_written(
