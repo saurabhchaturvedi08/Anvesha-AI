@@ -104,9 +104,7 @@ class ScriptedModel:
             else "writer"
         )
         self.calls.append(agent)
-        self.system_prompts[agent] = next(
-            (m.content for m in messages if m.role == "system"), ""
-        )
+        self.system_prompts[agent] = next((m.content for m in messages if m.role == "system"), "")
         if self.on_call is not None:
             await self.on_call(agent)
         if agent in self.errors:

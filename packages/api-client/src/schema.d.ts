@@ -479,6 +479,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/sources/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Sources
+         * @description Every source saved in the project, as BibTeX, RIS or CSL-JSON (oldest first).
+         */
+        get: operations["export_sources_api_v1_projects__project_id__sources_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/sources/import/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Reference File
+         * @description Import references from a file. Each one with a URL or DOI is fetched and saved;
+         *     if that fails, its abstract is saved instead. At most 50 references per import.
+         */
+        post: operations["import_reference_file_api_v1_projects__project_id__sources_import_file_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/sources/import/zotero": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import From Zotero
+         * @description Import the newest references from a Zotero library or collection (Web API).
+         */
+        post: operations["import_from_zotero_api_v1_projects__project_id__sources_import_zotero_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/sources/search": {
         parameters: {
             query?: never;
@@ -729,6 +790,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/{report_id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Report File
+         * @description Download a report as Markdown or Word, or its cited sources as BibTeX, RIS or
+         *     CSL-JSON (in citation order). For PDF, print the report page.
+         */
+        get: operations["export_report_file_api_v1_reports__report_id__export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runs/{run_id}": {
         parameters: {
             query?: never;
@@ -964,6 +1046,26 @@ export interface paths {
         put?: never;
         /** Search Web */
         post: operations["search_web_api_v1_search_web_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Templates
+         * @description Research templates a project can use. Each shapes the plan and the report.
+         */
+        get: operations["list_templates_api_v1_templates_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1238,6 +1340,14 @@ export interface components {
              * @description The token's first characters, to recognise it by.
              */
             prefix: string;
+        };
+        /** Body_import_reference_file_api_v1_projects__project_id__sources_import_file_post */
+        Body_import_reference_file_api_v1_projects__project_id__sources_import_file_post: {
+            /**
+             * File
+             * @description A Zotero (or other) export: CSL JSON, BibTeX or RIS
+             */
+            file: string;
         };
         /** Body_upload_source_api_v1_projects__project_id__sources_upload_post */
         Body_upload_source_api_v1_projects__project_id__sources_upload_post: {
@@ -1598,6 +1708,42 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** ImportItemRead */
+        ImportItemRead: {
+            /** Message */
+            message: string | null;
+            /** Source Id */
+            source_id: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "added" | "already_saved" | "abstract_only" | "skipped" | "failed";
+            /** Title */
+            title: string;
+        };
+        /** ImportResponse */
+        ImportResponse: {
+            /**
+             * Counts
+             * @description Number of references by status.
+             */
+            counts: {
+                [key: string]: number;
+            };
+            /**
+             * Found
+             * @description References in the file or library.
+             */
+            found: number;
+            /** Items */
+            items: components["schemas"]["ImportItemRead"][];
+            /**
+             * Truncated
+             * @description True when more were found than one import takes.
+             */
+            truncated: boolean;
+        };
         /** InvitationCreate */
         InvitationCreate: {
             /**
@@ -1887,6 +2033,13 @@ export interface components {
             depth?: "quick" | "standard" | "deep";
             /** Objective */
             objective: string;
+            /**
+             * Template
+             * @description The kind of research (see GET /api/v1/templates).
+             * @default general
+             * @enum {string}
+             */
+            template?: "general" | "literature_review" | "market_scan" | "fact_check";
             /** Title */
             title: string;
         };
@@ -1911,6 +2064,11 @@ export interface components {
             latest_run?: components["schemas"]["ProjectRunBrief"] | null;
             /** Objective */
             objective: string;
+            /**
+             * Template
+             * @enum {string}
+             */
+            template: "general" | "literature_review" | "market_scan" | "fact_check";
             /** Title */
             title: string;
             /**
@@ -1948,6 +2106,8 @@ export interface components {
             depth?: ("quick" | "standard" | "deep") | null;
             /** Objective */
             objective?: string | null;
+            /** Template */
+            template?: ("general" | "literature_review" | "market_scan" | "fact_check") | null;
             /** Title */
             title?: string | null;
         };
@@ -2113,6 +2273,11 @@ export interface components {
              * @description What to research. Defaults to the project's objective.
              */
             question?: string | null;
+            /**
+             * Template
+             * @description Defaults to the project's template.
+             */
+            template?: ("general" | "literature_review" | "market_scan" | "fact_check") | null;
         };
         /** RunDetail */
         RunDetail: {
@@ -2176,6 +2341,11 @@ export interface components {
             status: "queued" | "running" | "awaiting_approval" | "completed" | "failed" | "cancelled";
             /** Sub Questions */
             sub_questions: components["schemas"]["SubQuestionRead"][];
+            /**
+             * Template
+             * @enum {string}
+             */
+            template: "general" | "literature_review" | "market_scan" | "fact_check";
             usage: components["schemas"]["RunUsage"];
         };
         /** RunEventRead */
@@ -2247,6 +2417,11 @@ export interface components {
              * @enum {string}
              */
             status: "queued" | "running" | "awaiting_approval" | "completed" | "failed" | "cancelled";
+            /**
+             * Template
+             * @enum {string}
+             */
+            template: "general" | "literature_review" | "market_scan" | "fact_check";
         };
         /** RunUsage */
         RunUsage: {
@@ -2570,6 +2745,23 @@ export interface components {
             /** Summary */
             summary: string | null;
         };
+        /** TemplateInfo */
+        TemplateInfo: {
+            /** Description */
+            description: string;
+            /**
+             * Example
+             * @description A sample question, for placeholders.
+             */
+            example: string;
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "general" | "literature_review" | "market_scan" | "fact_check";
+            /** Name */
+            name: string;
+        };
         /** ToolInvocation */
         ToolInvocation: {
             /** Arguments */
@@ -2729,6 +2921,39 @@ export interface components {
         WorkspaceUpdate: {
             /** Name */
             name: string;
+        };
+        /**
+         * ZoteroImportRequest
+         * @description Import from a Zotero library via its Web API. The key is used once, never stored.
+         */
+        ZoteroImportRequest: {
+            /**
+             * Api Key
+             * @description Needed unless the library is public.
+             */
+            api_key?: string | null;
+            /**
+             * Collection Key
+             * @description Only this collection.
+             */
+            collection_key?: string | null;
+            /**
+             * Library Id
+             * @description Your user ID (zotero.org/settings/keys) or the group's ID.
+             */
+            library_id: string;
+            /**
+             * Library Type
+             * @default user
+             * @enum {string}
+             */
+            library_type?: "user" | "group";
+            /**
+             * Limit
+             * @description Newest references first.
+             * @default 25
+             */
+            limit?: number;
         };
     };
     responses: never;
@@ -3805,6 +4030,109 @@ export interface operations {
             };
         };
     };
+    export_sources_api_v1_projects__project_id__sources_export_get: {
+        parameters: {
+            query?: {
+                format?: "bibtex" | "ris" | "csljson";
+            };
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_reference_file_api_v1_projects__project_id__sources_import_file_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_import_reference_file_api_v1_projects__project_id__sources_import_file_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_from_zotero_api_v1_projects__project_id__sources_import_zotero_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ZoteroImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     search_sources_api_v1_projects__project_id__sources_search_post: {
         parameters: {
             query?: never;
@@ -4296,6 +4624,41 @@ export interface operations {
             };
         };
     };
+    export_report_file_api_v1_reports__report_id__export_get: {
+        parameters: {
+            query?: {
+                format?: "markdown" | "docx" | "bibtex" | "ris" | "csljson";
+                /** @description Append the quotes behind each citation (Markdown and Word). */
+                evidence?: boolean;
+            };
+            header?: never;
+            path: {
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_run_api_v1_runs__run_id__get: {
         parameters: {
             query?: never;
@@ -4724,6 +5087,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_templates_api_v1_templates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateInfo"][];
                 };
             };
         };

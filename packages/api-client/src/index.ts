@@ -41,6 +41,10 @@ export type Invitation = Schemas["InvitationRead"];
 export type InvitationCreated = Schemas["InvitationCreated"];
 export type InvitationPreview = Schemas["InvitationPreview"];
 export type ConsentDetails = Schemas["ConsentDetails"];
+export type TemplateInfo = Schemas["TemplateInfo"];
+export type TemplateId = Schemas["ProjectCreate"]["template"] & string;
+export type ImportResult = Schemas["ImportResponse"];
+export type ImportItem = Schemas["ImportItemRead"];
 
 export type ApiClient = Client<paths>;
 

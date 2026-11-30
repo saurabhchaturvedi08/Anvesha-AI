@@ -1,7 +1,7 @@
 "use client";
 
 import type { Finding, Report } from "@anvesha/api-client";
-import { CheckIcon, CopyIcon, DownloadIcon, FileTextIcon, PrinterIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, CopyIcon, DownloadIcon, FileTextIcon, PrinterIcon } from "lucide-react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
 
@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Callout, EmptyState, ErrorState, Skeleton } from "@/components/ui/feedback";
 import { Select } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { reportExportUrl } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 import { useFindings, useReport, useReports } from "@/lib/queries";
 
@@ -137,28 +139,25 @@ function ReportBody({ report, projectId }: { report: Report; projectId: string }
   );
 }
 
-function slug(text: string): string {
-  return (
-    text
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 60) || "report"
-  );
-}
+const EXPORTS: { label: string; hint: string; format: Parameters<typeof reportExportUrl>[1]; evidence?: boolean }[] = [
+  { label: "Word document", hint: ".docx", format: "docx" },
+  {
+    label: "Word, with evidence",
+    hint: "Adds the quote behind every citation",
+    format: "docx",
+    evidence: true,
+  },
+  { label: "Markdown", hint: ".md", format: "markdown" },
+  { label: "Markdown, with evidence", hint: ".md", format: "markdown", evidence: true },
+  { label: "Cited sources: BibTeX", hint: "For LaTeX, Zotero, JabRef", format: "bibtex" },
+  { label: "Cited sources: RIS", hint: "For Zotero, EndNote, Mendeley", format: "ris" },
+  { label: "Cited sources: CSL JSON", hint: "For Zotero, Pandoc", format: "csljson" },
+];
 
 function ReportActions({ report }: { report: Report }) {
   const [copied, setCopied] = useState(false);
-  const download = () => {
-    const url = URL.createObjectURL(new Blob([report.markdown], { type: "text/markdown;charset=utf-8" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${slug(report.title)}-v${report.version}.md`;
-    link.click();
-    URL.revokeObjectURL(url);
-  };
   return (
-    <div className="ml-auto flex gap-2">
+    <div className="ml-auto flex flex-wrap gap-2">
       <Button
         variant="outline"
         size="sm"
@@ -171,9 +170,29 @@ function ReportActions({ report }: { report: Report }) {
       >
         {copied ? <CheckIcon /> : <CopyIcon />} {copied ? "Copied" : "Copy Markdown"}
       </Button>
-      <Button variant="outline" size="sm" onClick={download}>
-        <DownloadIcon /> Download
-      </Button>
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button variant="outline" size="sm">
+            <DownloadIcon /> Download <ChevronDownIcon />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent align="end" className="w-72 p-1">
+          <ul aria-label="Download formats">
+            {EXPORTS.map((item) => (
+              <li key={item.label}>
+                <a
+                  href={reportExportUrl(report.id, item.format, item.evidence)}
+                  download
+                  className="flex flex-col rounded-md px-3 py-2 text-sm hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
+                >
+                  <span>{item.label}</span>
+                  <span className="text-xs text-muted-foreground">{item.hint}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </PopoverContent>
+      </Popover>
       <Button variant="outline" size="sm" onClick={() => window.print()}>
         <PrinterIcon /> Print or PDF
       </Button>

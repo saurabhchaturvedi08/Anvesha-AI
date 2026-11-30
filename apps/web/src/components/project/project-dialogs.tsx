@@ -1,6 +1,6 @@
 "use client";
 
-import type { Project } from "@anvesha/api-client";
+import type { Project, TemplateId } from "@anvesha/api-client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -17,9 +17,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Callout, Spinner } from "@/components/ui/feedback";
-import { FieldHint, Input, Label, Textarea } from "@/components/ui/input";
+import { FieldHint, Input, Label, Select, Textarea } from "@/components/ui/input";
 import { api, describeError, unwrap } from "@/lib/api";
-import { keys, useServerConfig } from "@/lib/queries";
+import { keys, useServerConfig, useTemplates } from "@/lib/queries";
 
 type DialogProps = { project: Project; open: boolean; onOpenChange: (open: boolean) => void };
 
@@ -94,12 +94,14 @@ export function EditProjectDialog({ project, open, onOpenChange }: DialogProps) 
   const queryClient = useQueryClient();
   const [title, setTitle] = useState(project.title);
   const [objective, setObjective] = useState(project.objective);
+  const [template, setTemplate] = useState<TemplateId>(project.template);
+  const templates = useTemplates();
   const save = useMutation({
     mutationFn: () =>
       unwrap(
         api.PATCH("/api/v1/projects/{project_id}", {
           params: { path: { project_id: project.id } },
-          body: { title: title.trim(), objective: objective.trim() },
+          body: { title: title.trim(), objective: objective.trim(), template },
         }),
       ),
     onSuccess: (updated) => {
@@ -130,6 +132,23 @@ export function EditProjectDialog({ project, open, onOpenChange }: DialogProps) 
             onChange={(e) => setObjective(e.target.value)}
           />
         </div>
+        {templates.data && (
+          <div className="space-y-2">
+            <Label htmlFor="edit-template">Kind of research</Label>
+            <Select
+              id="edit-template"
+              value={template}
+              onChange={(e) => setTemplate(e.target.value as TemplateId)}
+            >
+              {templates.data.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </Select>
+            <FieldHint>Used by new runs. Existing reports keep their layout.</FieldHint>
+          </div>
+        )}
         {save.isError && <Callout tone="danger">{describeError(save.error)}</Callout>}
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>

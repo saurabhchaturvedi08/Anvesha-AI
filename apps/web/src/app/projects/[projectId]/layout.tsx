@@ -8,6 +8,7 @@ import { useState } from "react";
 
 import { DeleteProjectDialog, EditProjectDialog, NewRunDialog } from "@/components/project/project-dialogs";
 import { DepthBadge, RunStatusBadge } from "@/components/status";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ErrorState, Skeleton } from "@/components/ui/feedback";
 import { ApiError } from "@/lib/api";
@@ -65,6 +66,9 @@ export default function ProjectLayout({ children }: { children: React.ReactNode 
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-semibold tracking-tight">{data.title}</h1>
             <DepthBadge depth={data.depth} />
+            {data.template !== "general" && (
+              <Badge tone="outline">{templateName(data.template)}</Badge>
+            )}
             {data.latest_run && <RunStatusBadge status={data.latest_run.status} />}
           </div>
           <p className="line-clamp-2 max-w-3xl whitespace-pre-line text-sm text-muted-foreground" title={data.objective}>
@@ -139,4 +143,14 @@ export default function ProjectLayout({ children }: { children: React.ReactNode 
       )}
     </div>
   );
+}
+
+const TEMPLATE_NAMES: Record<string, string> = {
+  literature_review: "Literature review",
+  market_scan: "Market scan",
+  fact_check: "Fact check",
+};
+
+function templateName(id: string): string {
+  return TEMPLATE_NAMES[id] ?? id.replace(/_/g, " ");
 }

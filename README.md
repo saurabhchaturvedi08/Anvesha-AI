@@ -20,7 +20,7 @@ Anvesha is being rebuilt as **v2**, a web-first, multi-agent architecture. See t
 - [x] **Phase 5: MCP server.** Use Anvesha from Claude, ChatGPT, Gemini CLI, Cursor and other MCP clients: start research, read cited reports, search verified evidence, or research with the agents' own search, reading and quote-checking tools. Clients connect with an access token or, for claude.ai and ChatGPT connectors, OAuth sign-in through a public endpoint that exposes only MCP.
 - [x] **Phase 6: Quality.** Langfuse (or any OpenTelemetry backend) traces every run: agent steps, model calls with tokens and cost, and tool calls. A golden question set is scored on citation precision, cited sentences, fact recall and cost, with a gate in CI. See [evals/](evals/README.md).
 - [x] **Phase 7: Accounts and teams.** Optional sign-in (email and password, plus GitHub or Google) with personal and team workspaces, invitations and roles; one-click "Connect OpenRouter"; rate limits; MCP connections approved by the signed-in user. Billing and the hosted deploy pipeline are not built yet.
-- [ ] Phase 8: Desktop app, exports, Zotero import, research templates
+- [x] **Phase 8: Reach.** Research templates (literature review, market scan, fact check) that shape the plan and the report; downloads as Word (optionally with the quote behind every citation), Markdown, BibTeX, RIS and CSL JSON, plus print to PDF; reference import from Zotero (a library or collection) or any CSL JSON, BibTeX or RIS export; and a desktop app for Windows, macOS and Linux. See [apps/desktop](apps/desktop/README.md).
 
 The v1 code lives in [`legacy/`](legacy/) for reference while v2 reaches parity.
 
@@ -35,7 +35,7 @@ docker compose up --build
 
 Then open the web app at <http://localhost:3000>. (The API's interactive docs are at <http://localhost:8000/docs>.)
 
-Anvesha runs in single-user mode for now: anyone who can reach the app can use it. Docker Compose publishes it on localhost only; don't expose it to a network until multi-user sign-in arrives (Phase 7).
+By default Anvesha runs in single-user mode: anyone who can reach the app can use it. Docker Compose publishes it on localhost only. Before exposing it to a network, turn on multi-user sign-in (`ANVESHA_AUTH_MODE=jwt`; see `.env.example`).
 
 ### First-time setup
 
@@ -49,11 +49,11 @@ If you self-host for yourself, you can instead put keys in `.env` (for example `
 
 ### Research a question
 
-1. **New research:** describe what you want to find out. The lead researcher can suggest clarifying questions first (scope, period, region), and you can attach your own links and files.
+1. **New research:** pick the kind of research (general, literature review, market scan or fact check) and describe what you want to find out. The lead researcher can suggest clarifying questions first (scope, period, region), and you can attach your own links and files, or import references from Zotero, Mendeley or EndNote.
 2. **Choose the depth and a spending limit.** `Quick`, `Standard` or `Deep` sets how many researchers, rounds and steps the agents get. When the limit is reached, research stops and a report is written from what was found.
 3. **Review the plan.** The lead proposes sub-questions; edit, remove or add them, then approve. (Or turn off plan review to run straight through.)
 4. **Watch the agents work:** searches, pages read, findings recorded, quotes rejected, and verification, live.
-5. **Read the report.** Hover or tap a citation to see the exact quotes behind it. Download it as Markdown or print it to PDF.
+5. **Read the report.** Hover or tap a citation to see the exact quotes behind it. Download it as a Word document or Markdown (optionally with an appendix of the quote behind every citation), its cited sources as BibTeX, RIS or CSL JSON, or print it to PDF.
 6. **Explore and ask.** The Sources tab shows every page and paper read (with the quoted passage highlighted), the Evidence tab lists each finding and why any were rejected, and Chat answers follow-up questions from the project's evidence, citing checked quotes.
 
 Runs keep going if you close the browser. You can cancel a run, and retry a failed one from its last completed step (for example after fixing a key).
@@ -66,6 +66,9 @@ Everything the web app does goes through the REST API, documented at <http://loc
 - **Runs:** `POST /api/v1/projects/{id}/runs` (options such as `{"autopilot": true, "depth": "deep", "max_cost_usd": "1.00"}`), `GET /api/v1/runs/{id}/events/stream` (live activity as Server-Sent Events, replaying earlier events first), `POST /api/v1/runs/{id}/approve` (`{}`, or `{"sub_questions": [{"question": "..."}]}` to change the plan), `/cancel`, `/retry`, `GET /api/v1/runs/{id}/report` and `/findings`.
 - **Chat:** `POST /api/v1/projects/{id}/chats`, then `POST /api/v1/chats/{id}/messages` with `{"content": "..."}`. The reply is written in the background; follow it at `GET /api/v1/chat-messages/{id}/stream`. Chat uses the `lead` role's model and a per-reply spending limit (`ANVESHA_CHAT_MAX_COST_USD`, default $0.25).
 - **Refine a question:** `POST /api/v1/clarify` with `{"question": "..."}`.
+- **Templates:** `GET /api/v1/templates`; set `"template"` when creating a project (or per run).
+- **Exports:** `GET /api/v1/reports/{id}/export?format=docx|markdown|bibtex|ris|csljson` (`&evidence=true` appends the quotes behind each citation), `GET /api/v1/projects/{id}/sources/export?format=bibtex|ris|csljson`.
+- **Import references:** `POST /api/v1/projects/{id}/sources/import/file` (multipart `file`: CSL JSON, BibTeX or RIS) or `/sources/import/zotero` with `{"library_id": "123", "api_key": "...", "collection_key": "ABCD1234"}` (the key is used once and never stored). Each reference with a URL or DOI is fetched in full; if that fails, its abstract is saved instead. Up to 50 per request.
 
 ### Use from Claude Code, Cursor, Gemini CLI and other MCP clients
 

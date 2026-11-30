@@ -15,6 +15,7 @@ from anvesha.api.routers import (
     connections,
     exports,
     health,
+    imports,
     meta,
     model_preferences,
     oauth_consent,
@@ -192,6 +193,7 @@ def create_app(settings: Settings | None = None, *, public: bool = False) -> Fas
             search.router,
             # Before sources: its /sources/{source_id} would match /sources/export.
             exports.router,
+            imports.router,
             sources.router,
             tools.router,
             runs.router,

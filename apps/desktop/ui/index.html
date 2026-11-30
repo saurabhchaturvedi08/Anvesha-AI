@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Anvesha</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <h1>Anvesha</h1>
+      <p class="lead">
+        Connect to your Anvesha server. Run one on this computer with
+        <code>docker compose up</code>, or use your team's hosted address.
+      </p>
+      <form id="connect">
+        <label for="address">Server address</label>
+        <input
+          id="address"
+          name="address"
+          type="text"
+          inputmode="url"
+          autocomplete="url"
+          spellcheck="false"
+          placeholder="http://localhost:3000"
+          required
+        />
+        <p class="hint">The address you open Anvesha at in a browser.</p>
+        <p id="error" class="error" role="alert" hidden></p>
+        <button type="submit">Connect</button>
+      </form>
+      <p class="hint small">
+        You can change this later from the Anvesha menu (Change server…).
+      </p>
+    </main>
+  </body>
+</html>

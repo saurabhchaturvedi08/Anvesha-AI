@@ -2,12 +2,23 @@
 
 import type { Source } from "@anvesha/api-client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { BotIcon, FileIcon, FileUpIcon, GlobeIcon, LibraryIcon, PlusIcon, Trash2Icon, UserIcon } from "lucide-react";
+import {
+  BotIcon,
+  DownloadIcon,
+  FileIcon,
+  FileUpIcon,
+  GlobeIcon,
+  LibraryIcon,
+  PlusIcon,
+  Trash2Icon,
+  UserIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { ImportReferencesButton } from "@/components/project/import-references";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -21,7 +32,8 @@ import {
 } from "@/components/ui/dialog";
 import { EmptyState, ErrorState, Skeleton, Spinner } from "@/components/ui/feedback";
 import { Input } from "@/components/ui/input";
-import { api, describeError, unwrap, uploadSource } from "@/lib/api";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { api, describeError, sourcesExportUrl, unwrap, uploadSource } from "@/lib/api";
 import { formatCompact, hostname, timeAgo } from "@/lib/format";
 import { keys, useServerConfig, useSources } from "@/lib/queries";
 
@@ -137,6 +149,7 @@ export default function SourcesPage() {
         <Button variant="outline" onClick={() => fileInput.current?.click()} disabled={!!uploading}>
           {uploading ? <Spinner /> : <FileUpIcon />} {uploading ?? "Upload files"}
         </Button>
+        <ImportReferencesButton projectId={projectId} onImported={() => void refresh()} />
       </Card>
 
       {sources.isPending ? (
@@ -150,9 +163,40 @@ export default function SourcesPage() {
       ) : (
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-sm text-muted-foreground">
-              {sources.data.length} source{sources.data.length === 1 ? "" : "s"}
-            </p>
+            <div className="flex items-center gap-2">
+              <p className="text-sm text-muted-foreground">
+                {sources.data.length} source{sources.data.length === 1 ? "" : "s"}
+              </p>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="ghost" size="sm">
+                    <DownloadIcon /> Export
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent align="start" className="w-64 p-1">
+                  <ul aria-label="Export all sources as">
+                    {(
+                      [
+                        ["bibtex", "BibTeX", "LaTeX, Zotero, JabRef"],
+                        ["ris", "RIS", "Zotero, EndNote, Mendeley"],
+                        ["csljson", "CSL JSON", "Zotero, Pandoc"],
+                      ] as const
+                    ).map(([format, label, hint]) => (
+                      <li key={format}>
+                        <a
+                          href={sourcesExportUrl(projectId, format)}
+                          download
+                          className="flex flex-col rounded-md px-3 py-2 text-sm hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
+                        >
+                          <span>{label}</span>
+                          <span className="text-xs text-muted-foreground">{hint}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </PopoverContent>
+              </Popover>
+            </div>
             <Input
               className="max-w-xs"
               aria-label="Filter sources"
@@ -192,6 +236,11 @@ export default function SourcesPage() {
                 </div>
                 <div className="hidden items-center gap-2 sm:flex">
                   {source.source_type === "pdf" && <Badge tone="outline">PDF</Badge>}
+                  {(source.details as { content?: string }).content === "abstract" && (
+                    <Badge tone="outline" title="The full text couldn't be fetched, so only the abstract was saved.">
+                      Abstract only
+                    </Badge>
+                  )}
                   {source.embedding_status === "failed" && (
                     <Badge tone="warning" title={source.embedding_error ?? undefined}>
                       Keyword search only

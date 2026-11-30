@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added research templates: general, literature review, market scan and fact check. A template guides the plan and the researchers and sets the report's structure (a fact check ends in a verdict). Choose one in New research or when editing a project; runs keep the template they started with
+- Added report downloads as Word (`.docx`) and Markdown, optionally with an appendix of the quote behind every citation, and the cited sources as BibTeX, RIS or CSL JSON. The Sources tab exports every saved source the same way
+- Added reference import from Zotero (a library or collection via the Web API, with a key that is never stored) or from any CSL JSON, BibTeX or RIS export. References are fetched in full where possible; otherwise their abstracts are saved and marked
+- Added a desktop app (`apps/desktop`, Tauri 2) that opens your Anvesha server in a native window, with links to other sites opening in your browser
+
 - Added optional multi-user mode (`ANVESHA_AUTH_MODE=jwt`): Better Auth sign-in in the web app (email and password, optional GitHub/Google), and the API verifies the web app's short-lived EdDSA JWTs against its JWKS. Users are created on first sign-in with a personal workspace
 - Added team workspaces with owner, admin and member roles, single-use invitation links, a workspace switcher, and workspace settings. Admins manage keys and models; removing a member revokes their tokens and connected apps
 - Added "Connect OpenRouter" (OAuth PKCE): a key on the user's own OpenRouter account, saved like a pasted key

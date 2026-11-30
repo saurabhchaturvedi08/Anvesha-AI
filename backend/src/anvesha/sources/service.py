@@ -182,13 +182,19 @@ class SourceService:
         declared_type: str | None,
         body: bytes,
         added_by: AddedBy = "user",
+        metadata: SourceMetadata | None = None,
+        details: dict[str, Any] | None = None,
     ) -> IngestResult:
+        """Save an uploaded file. ``metadata`` (e.g. from a reference manager) takes
+        precedence over the title found in the file."""
         if not body:
             raise InvalidInputError("The file is empty.", code="empty_file")
         media_type = upload_media_type(filename, declared_type, body[:1024])
         async with self._db.session() as session:
             await require_project(session, workspace_id, project_id)
         document = await extract_document(body, media_type, max_pages=self._settings.pdf_max_pages)
+        if metadata is not None and metadata.title:
+            document = replace(document, title=metadata.title[:1000])
         if document.title is None:
             document = replace(document, title=PurePath(filename).stem[:1000] or None)
         return await self._save(
@@ -202,8 +208,8 @@ class SourceService:
             body=body,
             filename=PurePath(filename).name[:255],
             fetched_at=None,
-            metadata=None,
-            details={},
+            metadata=metadata,
+            details=details or {},
         )
 
     async def _find_by_url(

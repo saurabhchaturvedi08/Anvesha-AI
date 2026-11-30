@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The bundled start page only. Pages from the Anvesha server get no access to the desktop (no \"remote\" entry here), so a compromised server can't reach the computer through the app.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

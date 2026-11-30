@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
 
 class SourceAddFromURL(BaseModel):
@@ -103,3 +103,36 @@ class EmbedResponse(BaseModel):
     embedding_status: Literal["pending", "ready", "skipped", "failed"]
     embedding_model: str | None
     embedding_error: str | None
+
+
+class ZoteroImportRequest(BaseModel):
+    """Import from a Zotero library via its Web API. The key is used once, never stored."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    library_type: Literal["user", "group"] = "user"
+    library_id: str = Field(
+        pattern=r"^\d{1,12}$",
+        description="Your user ID (zotero.org/settings/keys) or the group's ID.",
+    )
+    api_key: SecretStr | None = Field(
+        default=None, description="Needed unless the library is public."
+    )
+    collection_key: str | None = Field(
+        default=None, pattern=r"^[A-Z0-9]{8}$", description="Only this collection."
+    )
+    limit: int = Field(default=25, ge=1, le=50, description="Newest references first.")
+
+
+class ImportItemRead(BaseModel):
+    title: str
+    status: Literal["added", "already_saved", "abstract_only", "skipped", "failed"]
+    source_id: uuid.UUID | None
+    message: str | None
+
+
+class ImportResponse(BaseModel):
+    found: int = Field(description="References in the file or library.")
+    truncated: bool = Field(description="True when more were found than one import takes.")
+    counts: dict[str, int] = Field(description="Number of references by status.")
+    items: list[ImportItemRead]

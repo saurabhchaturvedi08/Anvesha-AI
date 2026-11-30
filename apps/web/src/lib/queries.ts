@@ -14,6 +14,7 @@ export function isActive(status: RunStatus | null | undefined): boolean {
 
 export const keys = {
   config: ["config"] as const,
+  templates: ["templates"] as const,
   projects: ["projects"] as const,
   project: (id: string) => ["project", id] as const,
   runs: (projectId: string) => ["runs", projectId] as const,
@@ -74,6 +75,15 @@ export function useServerConfig() {
     queryKey: keys.config,
     queryFn: () => unwrap(api.GET("/api/v1/config")),
     staleTime: 10 * 60 * 1000,
+  });
+}
+
+/** Research templates (general, literature review, market scan, fact check). */
+export function useTemplates() {
+  return useQuery({
+    queryKey: keys.templates,
+    queryFn: () => unwrap(api.GET("/api/v1/templates")),
+    staleTime: 60 * 60 * 1000,
   });
 }
 

@@ -154,6 +154,21 @@
         "title": "AccessTokenRead",
         "type": "object"
       },
+      "Body_import_reference_file_api_v1_projects__project_id__sources_import_file_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "description": "A Zotero (or other) export: CSL JSON, BibTeX or RIS",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_import_reference_file_api_v1_projects__project_id__sources_import_file_post",
+        "type": "object"
+      },
       "Body_upload_source_api_v1_projects__project_id__sources_upload_post": {
         "properties": {
           "file": {
@@ -1136,6 +1151,93 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "ImportItemRead": {
+        "properties": {
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          },
+          "status": {
+            "enum": [
+              "added",
+              "already_saved",
+              "abstract_only",
+              "skipped",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "status",
+          "source_id",
+          "message"
+        ],
+        "title": "ImportItemRead",
+        "type": "object"
+      },
+      "ImportResponse": {
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Number of references by status.",
+            "title": "Counts",
+            "type": "object"
+          },
+          "found": {
+            "description": "References in the file or library.",
+            "title": "Found",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ImportItemRead"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "truncated": {
+            "description": "True when more were found than one import takes.",
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "found",
+          "truncated",
+          "counts",
+          "items"
+        ],
+        "title": "ImportResponse",
+        "type": "object"
+      },
       "InvitationCreate": {
         "additionalProperties": false,
         "properties": {
@@ -1884,6 +1986,18 @@
             "title": "Objective",
             "type": "string"
           },
+          "template": {
+            "default": "general",
+            "description": "The kind of research (see GET /api/v1/templates).",
+            "enum": [
+              "general",
+              "literature_review",
+              "market_scan",
+              "fact_check"
+            ],
+            "title": "Template",
+            "type": "string"
+          },
           "title": {
             "maxLength": 255,
             "minLength": 1,
@@ -1934,6 +2048,16 @@
             "title": "Objective",
             "type": "string"
           },
+          "template": {
+            "enum": [
+              "general",
+              "literature_review",
+              "market_scan",
+              "fact_check"
+            ],
+            "title": "Template",
+            "type": "string"
+          },
           "title": {
             "title": "Title",
             "type": "string"
@@ -1949,6 +2073,7 @@
           "title",
           "objective",
           "depth",
+          "template",
           "created_at",
           "updated_at"
         ],
@@ -2033,6 +2158,23 @@
               }
             ],
             "title": "Objective"
+          },
+          "template": {
+            "anyOf": [
+              {
+                "enum": [
+                  "general",
+                  "literature_review",
+                  "market_scan",
+                  "fact_check"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template"
           },
           "title": {
             "anyOf": [
@@ -2473,6 +2615,24 @@
             ],
             "description": "What to research. Defaults to the project's objective.",
             "title": "Question"
+          },
+          "template": {
+            "anyOf": [
+              {
+                "enum": [
+                  "general",
+                  "literature_review",
+                  "market_scan",
+                  "fact_check"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Defaults to the project's template.",
+            "title": "Template"
           }
         },
         "title": "RunCreate",
@@ -2639,6 +2799,16 @@
             "title": "Sub Questions",
             "type": "array"
           },
+          "template": {
+            "enum": [
+              "general",
+              "literature_review",
+              "market_scan",
+              "fact_check"
+            ],
+            "title": "Template",
+            "type": "string"
+          },
           "usage": {
             "$ref": "#/components/schemas/RunUsage"
           }
@@ -2649,6 +2819,7 @@
           "status",
           "question",
           "depth",
+          "template",
           "autopilot",
           "max_cost_usd",
           "max_tokens",
@@ -2843,6 +3014,16 @@
             ],
             "title": "Status",
             "type": "string"
+          },
+          "template": {
+            "enum": [
+              "general",
+              "literature_review",
+              "market_scan",
+              "fact_check"
+            ],
+            "title": "Template",
+            "type": "string"
           }
         },
         "required": [
@@ -2851,6 +3032,7 @@
           "status",
           "question",
           "depth",
+          "template",
           "autopilot",
           "max_cost_usd",
           "max_tokens",
@@ -3854,6 +4036,41 @@
         "title": "SubQuestionRead",
         "type": "object"
       },
+      "TemplateInfo": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "example": {
+            "description": "A sample question, for placeholders.",
+            "title": "Example",
+            "type": "string"
+          },
+          "id": {
+            "enum": [
+              "general",
+              "literature_review",
+              "market_scan",
+              "fact_check"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "example"
+        ],
+        "title": "TemplateInfo",
+        "type": "object"
+      },
       "ToolInvocation": {
         "additionalProperties": false,
         "properties": {
@@ -4274,6 +4491,67 @@
           "name"
         ],
         "title": "WorkspaceUpdate",
+        "type": "object"
+      },
+      "ZoteroImportRequest": {
+        "additionalProperties": false,
+        "description": "Import from a Zotero library via its Web API. The key is used once, never stored.",
+        "properties": {
+          "api_key": {
+            "anyOf": [
+              {
+                "format": "password",
+                "type": "string",
+                "writeOnly": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Needed unless the library is public.",
+            "title": "Api Key"
+          },
+          "collection_key": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z0-9]{8}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only this collection.",
+            "title": "Collection Key"
+          },
+          "library_id": {
+            "description": "Your user ID (zotero.org/settings/keys) or the group's ID.",
+            "pattern": "^\\d{1,12}$",
+            "title": "Library Id",
+            "type": "string"
+          },
+          "library_type": {
+            "default": "user",
+            "enum": [
+              "user",
+              "group"
+            ],
+            "title": "Library Type",
+            "type": "string"
+          },
+          "limit": {
+            "default": 25,
+            "description": "Newest references first.",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "library_id"
+        ],
+        "title": "ZoteroImportRequest",
         "type": "object"
       }
     }
@@ -5806,6 +6084,169 @@
         ]
       }
     },
+    "/api/v1/projects/{project_id}/sources/export": {
+      "get": {
+        "description": "Every source saved in the project, as BibTeX, RIS or CSL-JSON (oldest first).",
+        "operationId": "export_sources_api_v1_projects__project_id__sources_export_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "bibtex",
+              "enum": [
+                "bibtex",
+                "ris",
+                "csljson"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {}
+            },
+            "description": "The file"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Sources",
+        "tags": [
+          "exports"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/sources/import/file": {
+      "post": {
+        "description": "Import references from a file. Each one with a URL or DOI is fetched and saved;\nif that fails, its abstract is saved instead. At most 50 references per import.",
+        "operationId": "import_reference_file_api_v1_projects__project_id__sources_import_file_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_import_reference_file_api_v1_projects__project_id__sources_import_file_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import Reference File",
+        "tags": [
+          "sources"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/sources/import/zotero": {
+      "post": {
+        "description": "Import the newest references from a Zotero library or collection (Web API).",
+        "operationId": "import_from_zotero_api_v1_projects__project_id__sources_import_zotero_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZoteroImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import From Zotero",
+        "tags": [
+          "sources"
+        ]
+      }
+    },
     "/api/v1/projects/{project_id}/sources/search": {
       "post": {
         "operationId": "search_sources_api_v1_projects__project_id__sources_search_post",
@@ -6551,6 +6992,75 @@
         ]
       }
     },
+    "/api/v1/reports/{report_id}/export": {
+      "get": {
+        "description": "Download a report as Markdown or Word, or its cited sources as BibTeX, RIS or\nCSL-JSON (in citation order). For PDF, print the report page.",
+        "operationId": "export_report_file_api_v1_reports__report_id__export_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "markdown",
+              "enum": [
+                "markdown",
+                "docx",
+                "bibtex",
+                "ris",
+                "csljson"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Append the quotes behind each citation (Markdown and Word).",
+            "in": "query",
+            "name": "evidence",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Append the quotes behind each citation (Markdown and Word).",
+              "title": "Evidence",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {}
+            },
+            "description": "The file"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Report File",
+        "tags": [
+          "exports"
+        ]
+      }
+    },
     "/api/v1/runs/{run_id}": {
       "get": {
         "operationId": "get_run_api_v1_runs__run_id__get",
@@ -7201,6 +7711,32 @@
         "summary": "Search Web",
         "tags": [
           "search"
+        ]
+      }
+    },
+    "/api/v1/templates": {
+      "get": {
+        "description": "Research templates a project can use. Each shapes the plan and the report.",
+        "operationId": "list_templates_api_v1_templates_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TemplateInfo"
+                  },
+                  "title": "Response List Templates Api V1 Templates Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Templates",
+        "tags": [
+          "meta"
         ]
       }
     },

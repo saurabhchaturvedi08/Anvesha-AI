@@ -156,9 +156,7 @@ def test_docx_is_a_valid_word_package() -> None:
     document = ElementTree.fromstring(parts["word/document.xml"])
     styles = [s.get(f"{W}val") for s in document.iter(f"{W}pStyle")]
     assert styles[0] == "Title"  # the first H1 becomes the document title
-    assert {"Heading2", "Heading3", "ListBullet", "ListNumber", "Quote", "CodeBlock"} <= set(
-        styles
-    )
+    assert {"Heading2", "Heading3", "ListBullet", "ListNumber", "Quote", "CodeBlock"} <= set(styles)
     text = "".join(t.text or "" for t in document.iter(f"{W}t"))
     assert "-15 °C" in text and "raw <code> & stuff" in text and "Control  chars" in text
     assert len(list(document.iter(f"{W}tbl"))) == 1
@@ -200,7 +198,12 @@ def test_bibtex_ris_and_csl() -> None:
     )
     upload = _source(origin="upload", url=None, title=None, filename="notes.pdf")
     entries = build_entries([article, twin, page, upload])
-    assert [e.key for e in entries] == ["lovelace2024cold", "lovelace2024colda", "example2021page", "notes"]
+    assert [e.key for e in entries] == [
+        "lovelace2024cold",
+        "lovelace2024colda",
+        "example2021page",
+        "notes",
+    ]
     assert [e.kind for e in entries] == ["article", "webpage", "webpage", "document"]
     assert entries[3].title == "notes.pdf"
 
@@ -233,7 +236,7 @@ def test_bibtex_ris_and_csl() -> None:
 def test_file_names() -> None:
     assert slug("Héat pumps: a review!") == "heat-pumps-a-review"
     assert slug("日本語") == "report"
-    header = ExportFile(b"", "text/plain", "résumé \"x\".md").content_disposition()
+    header = ExportFile(b"", "text/plain", 'résumé "x".md').content_disposition()
     assert header.startswith('attachment; filename="rsum x.md"')
     assert "filename*=UTF-8''r%C3%A9sum%C3%A9%20%22x%22.md" in header
 
@@ -259,7 +262,9 @@ async def _report(app: FastAPI, client: AsyncClient) -> tuple[str, str]:
     assert upload.status_code == 201, upload.text
     workspace_id = app.state.local_principal.workspace_id
     async with app.state.db.session() as session:
-        source = await session.scalar(select(Source).where(Source.id == uuid.UUID(upload.json()["id"])))
+        source = await session.scalar(
+            select(Source).where(Source.id == uuid.UUID(upload.json()["id"]))
+        )
         assert source is not None
         run = Run(
             workspace_id=workspace_id,
@@ -341,7 +346,9 @@ async def test_export_endpoints(app: FastAPI, client: AsyncClient) -> None:
     assert 'filename="heat-pumps-sources.ris"' in sources.headers["content-disposition"]
     assert sources.text.count("ER  - ") == 1
 
-    assert (await client.get(f"/api/v1/reports/{report_id}/export", params={"format": "pdf"})).status_code == 422
+    assert (
+        await client.get(f"/api/v1/reports/{report_id}/export", params={"format": "pdf"})
+    ).status_code == 422
     assert (await client.get(f"/api/v1/reports/{uuid.uuid4()}/export")).status_code == 404
     missing = await client.get(f"/api/v1/projects/{uuid.uuid4()}/sources/export")
     assert missing.status_code == 404
